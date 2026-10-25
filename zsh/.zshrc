@@ -83,10 +83,11 @@ command -v fnm >/dev/null && eval "$(fnm env --use-on-cd --shell zsh)"
 if command -v zoxide >/dev/null; then
     export _ZO_DOCTOR=0
     eval "$(zoxide init zsh)"
-    alias cd="z"
+    [[ -z $CLAUDECODE ]] && alias cd="z"  # not inside Claude Code
 fi
 
 # McFly (Better history search)
+export MCFLY_DEBUG=""
 command -v mcfly >/dev/null && eval "$(mcfly init zsh)"
 
 # Starship (Prompt) - Load last to ensure clean UI
@@ -107,7 +108,7 @@ export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS \
 # --- 5. Aliases & Functions ---
 
 # Eza (Modern ls)
-if command -v eza >/dev/null; then
+if [[ -z $CLAUDECODE ]] && command -v eza >/dev/null; then
     alias ls="eza --icons --git"
     alias ll="eza -l --icons --git --no-user"
     alias la="eza -la --icons --git"
@@ -117,7 +118,7 @@ fi
 # Bat (Modern cat)
 if command -v bat >/dev/null; then
     export BAT_THEME="tokyonight_day"
-    alias cat="bat"
+    [[ -z $CLAUDECODE ]] && alias cat="bat"
 fi
 
 # Tealdeer (tldr)
@@ -178,15 +179,9 @@ if command -v starship >/dev/null; then
   zle -N accept-line starship_accept-line
 fi
 
-# wgd (cached for speed - regenerate with: wgd init > ~/.cache/wgd-init.zsh)
-if command -v wgd >/dev/null; then
-    _wgd_cache="$HOME/.cache/wgd-init.zsh"
-    if [[ ! -f "$_wgd_cache" ]] || [[ $(command -v wgd) -nt "$_wgd_cache" ]]; then
-        mkdir -p "$HOME/.cache"
-        wgd init > "$_wgd_cache"
-    fi
-    source "$_wgd_cache"
-fi
-
 # Load local overrides (Secrets, machine-specific)
 [ -f ~/.zshrc_local ] && source ~/.zshrc_local
+
+# bun completions
+[ -s "/Users/sunnywong/.bun/_bun" ] && source "/Users/sunnywong/.bun/_bun"
+export PATH=/opt/homebrew/opt/curl/bin:$PATH
