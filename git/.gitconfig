@@ -33,3 +33,11 @@
 
 [core]
 	excludesfile = ~/.gitignore
+[gpg]
+	format = ssh
+[user]
+	signingkey = /Users/sunnywong/.ssh/id_ed25519.pub
+[commit]
+	gpgsign = true
+[push]
+	default = current
