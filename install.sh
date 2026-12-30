@@ -13,6 +13,22 @@ fi
 
 echo "🚀 Starting Dotfiles Setup..."
 
+# Homebrew is required. A fresh install may not be on PATH yet, so check the default locations too.
+if ! command -v brew >/dev/null 2>&1; then
+  for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [ -x "$brew_bin" ]; then
+      eval "$("$brew_bin" shellenv)"
+      break
+    fi
+  done
+fi
+
+if ! command -v brew >/dev/null 2>&1; then
+  echo "❌  Homebrew not found. Nothing was changed." >&2
+  echo "👉  Install it from https://brew.sh, then run ./install.sh again." >&2
+  exit 1
+fi
+
 # Function to backup and link
 link_file() {
   local source_file="$1"
@@ -39,21 +55,20 @@ link_file() {
 
 # 1. Install Dependencies FIRST
 echo -e "\n--- Installing Dependencies ---"
-if command -v brew >/dev/null 2>&1; then
-  echo "🍺  Homebrew detected. Installing bundle..."
-  brew bundle --file="$DOTFILES_DIR/Brewfile" || echo "⚠️  Some Brewfile dependencies failed to install (this is normal on Linux if using Mac-only casks)"
+BREW_BUNDLE_FAILED=false
+echo "🍺  Installing bundle..."
+if ! brew bundle --file="$DOTFILES_DIR/Brewfile"; then
+  BREW_BUNDLE_FAILED=true
+  echo "⚠️  Some Brewfile packages failed to install. Continuing with the rest of the setup..."
+fi
 
-  # Bootstrap Node.js via fnm
-  if command -v fnm >/dev/null; then
-    echo "📦  Ensuring Node.js (LTS) is installed via fnm..."
-    # We need to initialize fnm in the subshell to use it immediately
-    eval "$(fnm env --shell bash)"
-    fnm install --lts
-    fnm alias lts-latest default
-  fi
-else
-  echo "⚠️  Homebrew not found. Skipping dependency installation."
-  echo "👉  Install Homebrew to use the Brewfile: https://brew.sh"
+# Bootstrap Node.js via fnm
+if command -v fnm >/dev/null; then
+  echo "📦  Ensuring Node.js (LTS) is installed via fnm..."
+  # We need to initialize fnm in the subshell to use it immediately
+  eval "$(fnm env --shell bash)"
+  fnm install --lts
+  fnm alias lts-latest default
 fi
 
 # 2. Link Configuration Files
@@ -67,8 +82,6 @@ fi
 link_file "$DOTFILES_DIR/starship/starship.toml" "$HOME/.config/starship.toml"
 link_file "$DOTFILES_DIR/nvim" "$HOME/.config/nvim"
 link_file "$DOTFILES_DIR/btop" "$HOME/.config/btop"
-link_file "$DOTFILES_DIR/lazygit/config.yml" "$HOME/.config/lazygit/config.yml"
-link_file "$DOTFILES_DIR/herdr/config.toml" "$HOME/.config/herdr/config.toml"
 # Zeus moved to its own repo (github.com/wego/zeus); it manages its own symlink there.
 
 # 3. Create Local Config Templates
@@ -90,13 +103,6 @@ fi
 # 4. Post-Install Configuration
 echo -e "\n--- Post-Install Configuration ---"
 
-# Remove stale WezTerm config symlink (WezTerm no longer managed by this repo)
-if [ -L "$HOME/.wezterm.lua" ] && [ "$(readlink "$HOME/.wezterm.lua")" = "$DOTFILES_DIR/wezterm/wezterm.lua" ]; then
-  echo "🗑️  Removing stale WezTerm symlink $HOME/.wezterm.lua"
-  mkdir -p "$BACKUP_DIR"
-  mv "$HOME/.wezterm.lua" "$BACKUP_DIR/"
-fi
-
 # Bat Theme (TokyoNight Day)
 if command -v bat >/dev/null; then
   BAT_CONFIG_DIR="$(bat --config-dir)"
@@ -113,12 +119,6 @@ if command -v bat >/dev/null; then
   else
     echo "✅  Bat theme already installed."
   fi
-fi
-
-# TLDR Update
-if command -v tldr >/dev/null; then
-  echo "📚  Updating tldr cache..."
-  tldr --update >/dev/null 2>&1 || echo "⚠️  tldr update skipped"
 fi
 
 # Zsh Plugins
@@ -147,6 +147,12 @@ ensure_installed "claude" "curl -fsSL https://claude.ai/install.sh | bash" "Clau
 # 5. Cross-Platform Sync & Assets (WSL)
 if [ "$IS_WSL" = true ]; then
   "$DOTFILES_DIR/scripts/install-fonts.sh"
+fi
+
+if [ "$BREW_BUNDLE_FAILED" = true ]; then
+  echo -e "\n❌  Dotfiles are linked, but some Brewfile packages failed to install." >&2
+  echo "👉  See what's missing: brew bundle check --verbose --file=\"$DOTFILES_DIR/Brewfile\"" >&2
+  exit 1
 fi
 
 echo -e "\n✨  Dotfiles setup complete! Restart your shell."

@@ -121,9 +121,6 @@ if command -v bat >/dev/null; then
     [[ -z $CLAUDECODE ]] && alias cat="bat"
 fi
 
-# Tealdeer (tldr)
-command -v tldr >/dev/null && alias help="tldr"
-
 # Trash-cli
 command -v trash >/dev/null && alias del="trash"
 
@@ -183,5 +180,5 @@ fi
 [ -f ~/.zshrc_local ] && source ~/.zshrc_local
 
 # bun completions
-[ -s "/Users/sunnywong/.bun/_bun" ] && source "/Users/sunnywong/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 export PATH=/opt/homebrew/opt/curl/bin:$PATH
