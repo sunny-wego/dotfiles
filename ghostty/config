@@ -6,7 +6,6 @@ theme = TokyoNight Day
 
 font-family = JetBrainsMono Nerd Font Mono
 # font-family = SF Mono
-# font-family = Geist Mono
 font-size = 14
 
 # SF Mono ships with wide side-bearings; Ghostty honors the native advance,

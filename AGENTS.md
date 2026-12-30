@@ -18,7 +18,6 @@ Agents operating here must respect the existing structure, symlink logic, and ae
 - **`ghostty/`**: Ghostty terminal configuration (macOS).
 - **`nvim/`**: Neovim configuration. Based on **LazyVim**.
 - **`starship/`**: Prompt configuration via `starship.toml`.
-- **`lazygit/`**: Git TUI configuration.
 - **Zeus plugin (moved out):** the issue→code→PR→review workflow family used to live at `skills/zeus/`; it now has its own repo + marketplace at [github.com/wego/zeus](https://github.com/wego/zeus) and is no longer shipped from these dotfiles.
 
 ## 3. Build & Installation
@@ -98,7 +97,7 @@ Automated testing is not currently implemented. Verification must be performed m
 
 1.  **Respect Local Overrides**: NEVER modify `~/.zshrc_local` or `~/.gitconfig_local`. These are reserved for user-specific secrets and machine-dependent logic.
 2.  **Symlink Safety**: When editing configurations, ensure you are editing the source file in the `dotfiles/` directory and not the symlink target in `$HOME`.
-3.  **Aesthetic Continuity**: Maintain the **Tokyo Night Day** theme. Any new UI elements (like `fzf` previews or `lazygit` panels) must match this light-mode palette.
+3.  **Aesthetic Continuity**: Maintain the **Tokyo Night Day** theme. Any new UI elements (like `fzf` previews) must match this light-mode palette.
     *   **Primary Blue**: `#3760bf`
     *   **Focus/Selection**: `#cfd0d7`
     *   **Prompt/Success**: `#2e7de9`

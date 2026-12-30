@@ -6,25 +6,24 @@ This repository manages my configuration for **macOS** and **Linux (WSL2)**, ens
 
 ## 🪟 Windows (WSL2) Setup
 
-This automation handles the **Linux/WSL2** environment and automatically bridges your configuration to the Windows host.
+This automation handles the **Linux/WSL2** environment and installs the required fonts on both WSL and the Windows host.
 
 1.  **Install Windows Terminal:** Install Windows Terminal on Windows (or use any terminal you prefer).
-2.  **Enable Developer Mode (Recommended):** 
-    *   Go to **Settings > Privacy & security > For developers**.
-    *   Toggle **Developer Mode** to **ON**. This allows the installer to create symbolic links without Administrator privileges.
-    *   *Note: If the installer fails with a permission error, run `wsl --shutdown` in a Windows PowerShell and try again.*
-3.  **Install Fonts (Automated):** The installer now handles font installation for both WSL and Windows. You no longer need to install them manually.
-4.  **Proceed with Installation:** Open Windows Terminal, launch WSL (`wsl`), and run `./install.sh`. The script will automatically link your config and install the required fonts.
+2.  **Install Fonts (Automated):** The installer now handles font installation for both WSL and Windows. You no longer need to install them manually.
+3.  **Proceed with Installation:** Open Windows Terminal, launch WSL (`wsl`), and run `./install.sh`. The script will automatically link your config and install the required fonts.
 
 ## 🚀 Installation
 
-### 1. Clone the repository
+### 1. Install Homebrew
+Follow the instructions at [brew.sh](https://brew.sh). The setup script stops if Homebrew is missing.
+
+### 2. Clone the repository
 ```bash
 git clone https://github.com/YOUR_USERNAME/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ```
 
-### 2. Run the setup script
+### 3. Run the setup script
 This script will backup your existing config, create symlinks, and install dependencies via Homebrew.
 ```bash
 ./install.sh
@@ -44,11 +43,9 @@ Your terminal is supercharged with modern Rust-based tools. Here is how to use t
 | `del <file>` | **trash-cli** | **Safely delete** files to the system trash (instead of `rm`). |
 | `y` | **yazi** | Blazing fast terminal file manager (like Finder/Explorer). |
 
-### Git & Docker
+### Git
 | Command | Tool | Description |
 | :--- | :--- | :--- |
-| `lg` | **lazygit** | Full terminal UI for Git. Never type `git add` again. |
-| `ld` | **lazydocker** | Full terminal UI for Docker. View logs, restart containers easily. |
 | `delta` | **git-delta** | Beautiful side-by-side git diffs (auto-configured). |
 
 ### Search
@@ -57,7 +54,6 @@ Your terminal is supercharged with modern Rust-based tools. Here is how to use t
 | `Ctrl+T` | **fzf** | Fuzzy find files in current dir (with **Live Preview**). |
 | `Alt+C` | **fzf** | Fuzzy find directories and cd into them. |
 | `Ctrl+R` | **mcfly** | Smart shell history search (uses AI ranking). |
-| `help <cmd>` | **tealdeer** | Simplified man pages (e.g., `help tar`). |
 
 ### Monitoring
 | Command | Tool | Description |
@@ -169,12 +165,10 @@ Use this flow when adding, removing, or updating servers in `mcp/manifest.yaml`.
 ## 📂 Structure
 
 *   **`install.sh`**: The master idempotent setup script.
-*   **`scripts/`**: Automation utilities (font installation, MCP sync, diagnostic tests).
+*   **`scripts/`**: Automation utilities (font installation, MCP import and sync).
 *   **`Brewfile`**: The manifest of installed tools.
 *   **`zsh/`**: Shell configuration (Aliases, FZF, Tools init).
 *   **`ghostty/`**: Ghostty terminal configuration (Tokyo Night Day theme, tmux-style split keybinds).
 *   **`git/`**: Global git configuration (Delta, Excludes).
 *   **`nvim/`**: LazyVim configuration.
 *   **`btop/`**: System monitor config.
-*   **`herdr/`**: Herdr agent workspace manager config (Tokyo Night Day, terminal-delivered notifications).
-*   **`skills/`**: Hand-authored agent skills/plugins (e.g. `zeus`, an issue→code→PR→review workflow). Symlinked into `~/.agents/skills/` by `install.sh` so the source of truth stays in git.
