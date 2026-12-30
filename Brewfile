@@ -85,6 +85,7 @@ if OS.mac?
 
   # Apps
   cask "1password"
+  cask "chatgpt"
   cask "claude"
   cask "claude-duet"
   cask "firefox"
